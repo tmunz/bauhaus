@@ -40,7 +40,6 @@ export function App() {
   return (
     <main className="app">
       <header>
-        <h1>bauhaus</h1>
         <p>
           {state.view === 'compose'
             ? 'which color belongs to which shape? drag each color onto a shape.'

@@ -28,16 +28,8 @@ body {
   flex-direction: column;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 3rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1;
-}
-
 header p {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: 1.05rem;
 }
 
@@ -52,7 +44,7 @@ footer {
 
 .composer {
   width: 100%;
-  max-height: calc(100vh - 170px);
+  max-height: calc(100vh - 120px);
   margin-top: 8px;
   touch-action: none;
   user-select: none;
