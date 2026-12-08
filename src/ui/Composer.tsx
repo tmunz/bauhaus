@@ -2,7 +2,7 @@ import { PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   assign, Assignment, ColorId, COLOR_HEX, COLORS, Combination, isComplete, ShapeId, SHAPES, unassign, usedColors,
 } from '../domain/combination';
-import { ShapeGraphic, SplashGraphic } from './graphics';
+import { randomSplashSeed, ShapeGraphic, SplashGraphic } from './graphics';
 
 type Item = { kind: 'shape'; id: ShapeId } | { kind: 'color'; id: ColorId };
 type Point = { x: number; y: number };
@@ -44,6 +44,8 @@ export function Composer({ onComplete }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   // colors are shuffled so their position does not bias the choice
   const [colorOrder] = useState(() => shuffle(COLORS));
+  // every visit gets differently shaped splashes
+  const [splashSeeds] = useState(() => Object.fromEntries(COLORS.map((c) => [c, randomSplashSeed()])) as Record<ColorId, number>);
   const [assignment, setAssignment] = useState<Assignment>({});
   const [drag, setDrag] = useState<Drag | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
@@ -199,7 +201,7 @@ export function Composer({ onComplete }: Props) {
               <circle className="hit" r={70} />
               <circle className="ring" r={82} />
               <g className="splash-body">
-                <SplashGraphic color={item.id} />
+                <SplashGraphic color={item.id} seed={splashSeeds[item.id]} />
               </g>
             </g>
           );

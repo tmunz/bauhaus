@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ColorId, COLOR_HEX, ShapeId } from '../domain/combination';
 
 export const INK = '#151515';
@@ -53,31 +54,32 @@ function smoothClosedPath(points: Point[]): string {
   return `${d}Z`;
 }
 
-const SPLASH_SEED: Record<ColorId, number> = { red: 7, blue: 131, yellow: 2909 };
-
 function createSplash(seed: number) {
   const rnd = random(seed);
-  const count = 13;
+  const count = 9 + Math.floor(rnd() * 8);
+  const wobble = 0.3 + rnd() * 0.4;
+  const rotation = rnd() * Math.PI * 2;
   const body: Point[] = Array.from({ length: count }, (_, i) => {
-    const angle = (i / count) * Math.PI * 2;
-    const radius = 52 * (0.72 + rnd() * 0.5);
+    const angle = rotation + (i / count) * Math.PI * 2;
+    const radius = 52 * (1 - wobble / 2 + rnd() * wobble);
     return [Math.cos(angle) * radius, Math.sin(angle) * radius];
   });
-  const drops = Array.from({ length: 5 }, () => {
+  const drops = Array.from({ length: 2 + Math.floor(rnd() * 6) }, () => {
     const angle = rnd() * Math.PI * 2;
-    const distance = 66 + rnd() * 18;
-    return { cx: Math.cos(angle) * distance, cy: Math.sin(angle) * distance, r: 3 + rnd() * 6 };
+    const distance = 64 + rnd() * 20;
+    return { cx: Math.cos(angle) * distance, cy: Math.sin(angle) * distance, r: 2.5 + rnd() * 6 };
   });
   return { path: smoothClosedPath(body), drops };
 }
 
-const SPLASHES = Object.fromEntries(
-  (Object.keys(SPLASH_SEED) as ColorId[]).map((color) => [color, createSplash(SPLASH_SEED[color])]),
-) as Record<ColorId, ReturnType<typeof createSplash>>;
+/** A new random seed for a splash shape. */
+export function randomSplashSeed(): number {
+  return 1 + Math.floor(Math.random() * 2147483645);
+}
 
-/** Paint splash centered on (0,0). */
-export function SplashGraphic({ color }: { color: ColorId }) {
-  const { path, drops } = SPLASHES[color];
+/** Paint splash centered on (0,0); the same seed always gives the same shape. */
+export function SplashGraphic({ color, seed }: { color: ColorId; seed: number }) {
+  const { path, drops } = useMemo(() => createSplash(seed), [seed]);
   return (
     <g fill={COLOR_HEX[color]}>
       <path d={path} />
